@@ -1,0 +1,47 @@
+@startuml
+!include <C4/C4_Container>
+
+AddRelTag("message", $lineStyle = DashedLine())
+
+Person(customer, "Customer", "Клиент банка")
+Person(backEmpl, "Front-Office Employee", "Сотрудник фронт-офиса")
+Person(frontEmpl, "Back-Office Employee", "Сотрудник бэк-офиса")
+Person(callCenterEmpl, "Call-center Employee", "Сотрудник колл-центра")
+System_Boundary(c1, "Deposit System") {
+    Container(depositWebService, "Deposit web service", "Веб сервис депозитов")
+    Container(depositService, "Deposit service", "Сервис параметров депозитов")
+    Container(depositProcessingService, "Deposit processing service", "Сервис обработки заявок на депозиты")
+    Container(notificationService, "Notification service", "Сервис уведомлений")
+
+    ContainerDb(depositDB, "Deposit database", "База данных параметров депозитов")
+    ContainerDb(depositProcessingDB, "Deposit processing database", "База данных заявок на депозиты")
+}
+System_Ext(smsGateway, "SMS Gateway", "СМС шлюз")
+System_Ext(internetBank, "Internet Bank", "Интернет банк")
+System_Ext(website, "Website", "Сайт банка")
+System_Ext(abs, "ABS", "Автоматизированная банковская система")
+System_Ext(crm, "CRM", "Система управления взаимодействием с клиентами")
+System_Ext(creditSystem, "Credit system", "Кредитная система")
+
+Rel(internetBank, depositService, "Получение параметров депозитов", "HTTPS/JSON")
+Rel(website, depositService, "Получение параметров депозитов", "HTTPS/JSON")
+Rel(depositWebService, depositService, "Получение параметров депозитов", "HTTPS/JSON")
+Rel(customer, internetBank, "Создание заявки на депозит", "HTTPS/JSON")
+Rel(customer, website, "Создание заявки на депозит", "HTTPS/JSON")
+Rel(internetBank, depositProcessingService, "Создание заявки на депозит", "Kafka/TCP", $tags="message")
+Rel(website, depositProcessingService, "Создание заявки на депозит", "Kafka/TCP", $tags="message")
+Rel(frontEmpl, depositWebService, "Обработка заявки на депозит", "HTTPS/JSON")
+Rel(backEmpl, depositWebService, "Идентификация клиента/создание заявки на депозит", "HTTPS/JSON")
+Rel(depositWebService, depositProcessingService, "Обработка заявки на депозит", "HTTPS/JSON")
+Rel(callCenterEmpl, crm, "Обработка заявки на депозит", "HTTPS/JSON")
+Rel(depositService, depositDB, "Обработка заявки на депозит", "HTTPS/JSON")
+Rel(depositProcessingService, depositProcessingDB, "Обработка заявки на депозит", "HTTPS/JSON")
+Rel(depositProcessingService, notificationService, "Изменение статуса заявки", "Kafka/TCP", $tags="message")
+Rel(notificationService, smsGateway, "Отправка уведомлений о статусе заявки", "Kafka/TCP", $tags="message")
+
+BiRel(depositProcessingService, abs, "Получение и отправка данных по депозитам", "Kafka/TCP", $tags="message")
+BiRel(depositProcessingService, crm, "Отправка и получение заявок", "Kafka/TCP", $tags="message")
+BiRel(depositService, creditSystem, "Отправка данных по депозитам и получение данных кредитов", "Kafka/TCP", $tags="message")
+
+
+@enduml
