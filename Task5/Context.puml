@@ -1,0 +1,26 @@
+@startuml
+!include <C4/C4_Container>
+
+AddRelTag("message", $lineStyle = DashedLine())
+
+Person(customer, "Customer", "Клиент банка")
+Person(frontEmpl, "Front-Office Employee", "Сотрудник фронт-офиса")
+Person(backEmpl, "Back-Office Employee", "Сотрудник бэк-офиса")
+System(creditSystem, "Credit system", "Система оформления кредитов")
+System_Ext(smsGateway, "SMS Gateway", "СМС шлюз")
+System_Ext(internetBank, "Internet Bank", "Интернет банк")
+System_Ext(website, "Website", "Сайт банка")
+System_Ext(abs, "ABS", "Автоматизированная банковская система")
+System_Ext(bic, "BIC", "Бюро кредитных историй")
+
+Rel(customer, internetBank, "Создание заявки на кредит")
+Rel(customer, website, "Создание заявки на кредит")
+Rel(internetBank, creditSystem, "Создание заявки на кредит", $tags="message")
+Rel(website, creditSystem, "Создание заявки на кредит", $tags="message")
+Rel(backEmpl, creditSystem, "Обработка заявки на кредит")
+Rel(frontEmpl, creditSystem, "Идентификация клиента/создание заявки на кредит")
+Rel(creditSystem, bic, "Отправка и получение заявок")
+Rel(creditSystem, smsGateway, "Отправка уведомлений о статусе заявки", $tags="message")
+BiRel(creditSystem, abs, "Получение и отправка данных по кредитам", $tags="message")
+
+@enduml

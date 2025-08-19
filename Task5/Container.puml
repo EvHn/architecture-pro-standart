@@ -1,0 +1,49 @@
+@startuml
+!include <C4/C4_Container>
+
+AddRelTag("message", $lineStyle = DashedLine())
+
+Person(customer, "Customer", "Клиент банка")
+Person(backEmpl, "Front-Office Employee", "Сотрудник фронт-офиса")
+Person(frontEmpl, "Back-Office Employee", "Сотрудник бэк-офиса")
+System_Boundary(c1, "Credit System") {
+    Container(creditWebService, "Credit web service", "Веб сервис кредитов")
+    Container(creditConveyor, "Credit conveyor", "Кредитный конвейер")
+    Container(creditService, "Credit service", "Сервис параметров кредитов")
+    Container(scoringService, "Scoring system", "Скоринг система")
+    Container(taskService, "Task service", "Сервис задач скоринга")
+    Container(notificationService, "Notification service", "Сервис уведомлений")
+
+    ContainerDb(creditDB, "Credit database", "База данных параметров кредитов")
+    ContainerDb(creditConveyorDB, "Credit conveyor database", "База данных кредитного конвейера")
+}
+System_Ext(smsGateway, "SMS Gateway", "СМС шлюз")
+System_Ext(internetBank, "Internet Bank", "Интернет банк")
+System_Ext(website, "Website", "Сайт банка")
+System_Ext(abs, "ABS", "Автоматизированная банковская система")
+System_Ext(bic, "BIC", "Бюро кредитных историй")
+System_Ext(depositSystem, "Deposit system", "Система параметров депозитов")
+
+Rel(internetBank, creditService, "Получение параметров кредитов", "HTTPS/JSON")
+Rel(website, creditService, "Получение параметров кредитов", "HTTPS/JSON")
+Rel(creditWebService, creditService, "Получение параметров кредитов", "HTTPS/JSON")
+Rel(customer, internetBank, "Создание заявки на кредит", "HTTPS/JSON")
+Rel(customer, website, "Создание заявки на кредит", "HTTPS/JSON")
+Rel(internetBank, creditConveyor, "Создание заявки на кредит", "Kafka/TCP", $tags="message")
+Rel(website, creditConveyor, "Создание заявки на кредит", "Kafka/TCP", $tags="message")
+Rel(backEmpl, creditWebService, "Обработка заявки на кредит", "HTTPS/JSON")
+Rel(frontEmpl, creditWebService, "Идентификация клиента/создание заявки на кредит", "HTTPS/JSON")
+Rel(creditWebService, creditConveyor, "Создание и обработка заявки на кредит", "HTTPS/JSON")
+BiRel(creditConveyor, scoringService, "Запуск процесса скоринга", "HTTPS/JSON")
+Rel(scoringService, bic, "Получение данных кредитных историй клиентов", "HTTPS/JSON")
+Rel(creditService, creditDB, "Хранение данных параметров кредитов", "SQL/TCP")
+Rel(creditConveyor, creditConveyorDB, "Хранение данных кредитов", "SQL/TCP")
+BiRel(depositSystem, creditService, "Отправка данных кредитов и получение данных по депозитам", "Kafka/TCP", $tags="message")
+BiRel(creditConveyor, abs, "Отправка данных кредитов и получение данных по депозитам", "Kafka/TCP", $tags="message")
+Rel(taskService, scoringService, "Запуск задач скоринга", "HTTPS/JSON")
+Rel(creditConveyor, notificationService, "Изменение статуса заявки", "Kafka/TCP", $tags="message")
+Rel(notificationService, smsGateway, "Отправка уведомлений о статусе заявки", "Kafka/TCP", $tags="message")
+Rel(creditWebService, taskService, "Настройка данных запуска задач скоринга", "HTTPS/JSON")
+
+
+@enduml
